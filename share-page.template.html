@@ -1,0 +1,133 @@
+<title>BITS Feedback Autofill</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+  /* Layout: one narrow reading column; setup steps as a real numbered sequence, script tucked away below. */
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --fg: #1c2230; --muted: #5d6677; --line: #dde1e8;
+    --accent: #b5531c; --accent-fg: #ffffff; --navy: #1f2a3c; --code-bg: #eef0f4; --ok: #2f7d4f;
+    --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b3; --line: #2b3342;
+    --accent: #e0793d; --accent-fg: #12161e; --navy: #0c1017; --code-bg: #232a37; --ok: #5fbf86; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b3; --line: #2b3342;
+    --accent: #e0793d; --accent-fg: #12161e; --navy: #0c1017; --code-bg: #232a37; --ok: #5fbf86; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+  .wrap { max-width: 720px; margin: 0 auto; padding-block: 40px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 28px; }
+  h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+  h1 { font-size: 2.1rem; }
+  h2 { font-size: 1.25rem; }
+  p { margin: 0; }
+  .eyebrow { font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .lede { color: var(--muted); max-width: 62ch; }
+  section { display: grid; gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .fact { border-left: 3px solid var(--accent); padding-left: 12px; }
+  .fact b { display: block; font-family: var(--mono); font-weight: 500; }
+  .fact span { color: var(--muted); font-size: .9rem; }
+  ol { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; }
+  li { padding-left: 4px; }
+  code, kbd { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .bm { display: inline-block; background: var(--accent); color: var(--accent-fg); font-weight: 600; text-decoration: none;
+    padding: 10px 18px; border-radius: 8px; cursor: grab; }
+  button { font: 500 .95rem var(--body); background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+    padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+  button:hover, .bm:hover { filter: brightness(1.06); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .status { color: var(--ok); font-size: .9rem; min-height: 1.4em; }
+  .note { font-size: .92rem; color: var(--muted); }
+  .warn { border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--surface); border-radius: 0 8px 8px 0; font-size: .95rem; }
+  details summary { cursor: pointer; font-weight: 500; }
+  pre { margin: 12px 0 0; max-height: 420px; overflow: auto; background: var(--code-bg); padding: 14px; border-radius: 8px;
+    font: 12.5px/1.5 var(--mono); white-space: pre; }
+  textarea.hidden-copy { position: absolute; left: -9999px; }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <div class="eyebrow">BITS ERP · Overall Sem Feedback</div>
+    <h1>BITS Feedback Autofill</h1>
+    <p class="lede">One click fills and submits the Overall Sem Feedback form for every course on your Student Feedback page, then presses Generate Code. Lectures, tutorials and labs are all handled, including courses with several instructors.</p>
+  </header>
+
+  <div class="facts">
+    <div class="fact"><b>Neutral</b><span>every 1–5 rating</span></div>
+    <div class="fact"><b>40–60%</b><span>attendance answer</span></div>
+    <div class="fact"><b>20 comment sets</b><span>neutral text for 5.1 and 5.2, picked at random</span></div>
+    <div class="fact"><b>~5 min</b><span>for 14 course sections</span></div>
+  </div>
+
+  <section>
+    <h2>Set it up once</h2>
+    <div class="card">
+      <ol>
+        <li>Use Chrome or Edge on a laptop. Show the bookmarks bar with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> on Mac).</li>
+        <li>
+          <div class="row"><span>Drag this button onto the bookmarks bar:</span><a class="bm" id="bookmarklet" href="#">Fill feedback</a></div>
+        </li>
+        <li>If dragging doesn't work: <button type="button" id="copy-bm">Copy bookmark link</button>, then right-click the bookmarks bar → <b>Add page…</b>, name it <code>Fill feedback</code> and paste into the URL field.</li>
+      </ol>
+      <p class="status" id="bm-status" role="status"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Run it</h2>
+    <div class="card">
+      <ol>
+        <li>Log in to the ERP at <code>sis.erp.bits-pilani.ac.in</code>.</li>
+        <li>Click <b>Fill feedback</b> on the bookmarks bar. It takes you to the Student Feedback page; click it once more when that page has loaded.</li>
+        <li>A black progress box appears at the top right and the forms open one by one in a frame below the course list. Leave the tab open until it says <b>Done</b>.</li>
+        <li>Your code appears in the frame at the bottom of the page.</li>
+      </ol>
+    </div>
+    <p class="warn">Submissions are final. Courses you have already submitted are skipped, so if you want to write real feedback for some course, submit that one by hand first. If the run stops partway, reload and run again; it carries on from where it stopped.</p>
+  </section>
+
+  <section>
+    <h2>Other ways to run it</h2>
+    <div class="card">
+      <p><b>Try it without submitting.</b> On the Student Feedback page press <kbd>F12</kbd>, open <b>Console</b>, run <code>window.FB_DRY_RUN = true</code>, then click the bookmark. Every form is filled but none is saved.</p>
+      <p><b>No bookmark.</b> Open the Student Feedback page, press <kbd>F12</kbd> → <b>Console</b>, paste the script and press Enter. Chrome may first ask you to type <code>allow pasting</code>.</p>
+      <div class="row"><button type="button" id="copy-src">Copy script</button></div>
+      <p class="status" id="src-status" role="status"></p>
+      <details>
+        <summary>Read the script</summary>
+        <pre id="src-view"></pre>
+      </details>
+    </div>
+    <p class="note">Runs only in your own browser, on your own logged-in ERP session. It sends nothing anywhere else.</p>
+  </section>
+</div>
+
+<script type="text/plain" id="src">__SCRIPT__</script>
+<script>
+  const src = document.getElementById('src').textContent.trim();
+  const bookmarklet = 'javascript:' + encodeURIComponent(src);
+  const bm = document.getElementById('bookmarklet');
+  bm.href = bookmarklet;
+  bm.addEventListener('click', (e) => { e.preventDefault(); say('bm-status', 'Drag the button to your bookmarks bar instead of clicking it.'); });
+  document.getElementById('src-view').textContent = src;
+
+  function say(id, msg) { document.getElementById(id).textContent = msg; }
+  async function copy(text, id, okMsg) {
+    try { await navigator.clipboard.writeText(text); say(id, okMsg); }
+    catch (err) {
+      const ta = document.createElement('textarea');
+      ta.className = 'hidden-copy'; ta.value = text; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      say(id, ok ? okMsg : 'Copy was blocked. Open "Read the script" below and copy it from there.');
+    }
+  }
+  document.getElementById('copy-bm').addEventListener('click', () => copy(bookmarklet, 'bm-status', 'Bookmark link copied.'));
+  document.getElementById('copy-src').addEventListener('click', () => copy(src, 'src-status', 'Script copied.'));
+</script>

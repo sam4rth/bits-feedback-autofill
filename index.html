@@ -1,0 +1,287 @@
+<title>BITS Feedback Autofill</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+  /* Layout: one narrow reading column; setup steps as a real numbered sequence, script tucked away below. */
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --fg: #1c2230; --muted: #5d6677; --line: #dde1e8;
+    --accent: #b5531c; --accent-fg: #ffffff; --navy: #1f2a3c; --code-bg: #eef0f4; --ok: #2f7d4f;
+    --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b3; --line: #2b3342;
+    --accent: #e0793d; --accent-fg: #12161e; --navy: #0c1017; --code-bg: #232a37; --ok: #5fbf86; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b3; --line: #2b3342;
+    --accent: #e0793d; --accent-fg: #12161e; --navy: #0c1017; --code-bg: #232a37; --ok: #5fbf86; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+  .wrap { max-width: 720px; margin: 0 auto; padding-block: 40px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 28px; }
+  h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+  h1 { font-size: 2.1rem; }
+  h2 { font-size: 1.25rem; }
+  p { margin: 0; }
+  .eyebrow { font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .lede { color: var(--muted); max-width: 62ch; }
+  section { display: grid; gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .fact { border-left: 3px solid var(--accent); padding-left: 12px; }
+  .fact b { display: block; font-family: var(--mono); font-weight: 500; }
+  .fact span { color: var(--muted); font-size: .9rem; }
+  ol { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; }
+  li { padding-left: 4px; }
+  code, kbd { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .bm { display: inline-block; background: var(--accent); color: var(--accent-fg); font-weight: 600; text-decoration: none;
+    padding: 10px 18px; border-radius: 8px; cursor: grab; }
+  button { font: 500 .95rem var(--body); background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+    padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+  button:hover, .bm:hover { filter: brightness(1.06); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .status { color: var(--ok); font-size: .9rem; min-height: 1.4em; }
+  .note { font-size: .92rem; color: var(--muted); }
+  .warn { border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--surface); border-radius: 0 8px 8px 0; font-size: .95rem; }
+  details summary { cursor: pointer; font-weight: 500; }
+  pre { margin: 12px 0 0; max-height: 420px; overflow: auto; background: var(--code-bg); padding: 14px; border-radius: 8px;
+    font: 12.5px/1.5 var(--mono); white-space: pre; }
+  textarea.hidden-copy { position: absolute; left: -9999px; }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <div class="eyebrow">BITS ERP · Overall Sem Feedback</div>
+    <h1>BITS Feedback Autofill</h1>
+    <p class="lede">One click fills and submits the Overall Sem Feedback form for every course on your Student Feedback page, then presses Generate Code. Lectures, tutorials and labs are all handled, including courses with several instructors.</p>
+  </header>
+
+  <div class="facts">
+    <div class="fact"><b>Neutral</b><span>every 1–5 rating</span></div>
+    <div class="fact"><b>40–60%</b><span>attendance answer</span></div>
+    <div class="fact"><b>20 comment sets</b><span>neutral text for 5.1 and 5.2, picked at random</span></div>
+    <div class="fact"><b>~5 min</b><span>for 14 course sections</span></div>
+  </div>
+
+  <section>
+    <h2>Set it up once</h2>
+    <div class="card">
+      <ol>
+        <li>Use Chrome or Edge on a laptop. Show the bookmarks bar with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> on Mac).</li>
+        <li>
+          <div class="row"><span>Drag this button onto the bookmarks bar:</span><a class="bm" id="bookmarklet" href="#">Fill feedback</a></div>
+        </li>
+        <li>If dragging doesn't work: <button type="button" id="copy-bm">Copy bookmark link</button>, then right-click the bookmarks bar → <b>Add page…</b>, name it <code>Fill feedback</code> and paste into the URL field.</li>
+      </ol>
+      <p class="status" id="bm-status" role="status"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Run it</h2>
+    <div class="card">
+      <ol>
+        <li>Log in to the ERP at <code>sis.erp.bits-pilani.ac.in</code>.</li>
+        <li>Click <b>Fill feedback</b> on the bookmarks bar. It takes you to the Student Feedback page; click it once more when that page has loaded.</li>
+        <li>A black progress box appears at the top right and the forms open one by one in a frame below the course list. Leave the tab open until it says <b>Done</b>.</li>
+        <li>Your code appears in the frame at the bottom of the page.</li>
+      </ol>
+    </div>
+    <p class="warn">Submissions are final. Courses you have already submitted are skipped, so if you want to write real feedback for some course, submit that one by hand first. If the run stops partway, reload and run again; it carries on from where it stopped.</p>
+  </section>
+
+  <section>
+    <h2>Other ways to run it</h2>
+    <div class="card">
+      <p><b>Try it without submitting.</b> On the Student Feedback page press <kbd>F12</kbd>, open <b>Console</b>, run <code>window.FB_DRY_RUN = true</code>, then click the bookmark. Every form is filled but none is saved.</p>
+      <p><b>No bookmark.</b> Open the Student Feedback page, press <kbd>F12</kbd> → <b>Console</b>, paste the script and press Enter. Chrome may first ask you to type <code>allow pasting</code>.</p>
+      <div class="row"><button type="button" id="copy-src">Copy script</button></div>
+      <p class="status" id="src-status" role="status"></p>
+      <details>
+        <summary>Read the script</summary>
+        <pre id="src-view"></pre>
+      </details>
+    </div>
+    <p class="note">Runs only in your own browser, on your own logged-in ERP session. It sends nothing anywhere else.</p>
+  </section>
+</div>
+
+<script type="text/plain" id="src">// BITS ERP - auto-fill "Overall Sem Feedback" for every course with neutral answers.
+// Run on: https://sis.erp.bits-pilani.ac.in/psc/sisprd/EMPLOYEE/SA/c/BITS_CUSTOM_SS_MENU.Z_STDFEED_SRCH_CM.GBL
+// Test without submitting: run `window.FB_DRY_RUN = true` in the console first.
+(async () => {
+  'use strict';
+  const LIST_PATH = '/psc/sisprd/EMPLOYEE/SA/c/BITS_CUSTOM_SS_MENU.Z_STDFEED_SRCH_CM.GBL';
+  const DRY_RUN = window.FB_DRY_RUN === true;
+  const RATING = 'neutral';
+  const ATTENDANCE = '40-60%';
+  // [most valuable (5.1), needs improvement (5.2)]
+  const COMMENTS = [
+    ['The course content followed the handout and covered the planned topics.', 'A few more solved examples in class would help.'],
+    ['The lectures gave a reasonable overview of the core concepts.', 'Some topics felt rushed towards the end of the semester and could be paced more evenly.'],
+    ['The reference material and slides were useful for revision.', 'More practice problems with solutions could be shared before exams.'],
+    ['Solving problems in class helped in understanding the basics.', 'Evaluated components could be returned with a bit more feedback.'],
+    ['The evaluation components were in line with what was taught.', 'Some derivations could be connected more clearly to applications.'],
+    ['The course built on concepts from earlier courses in a reasonable way.', 'More interaction during lectures could help.'],
+    ['The topics covered are relevant to the discipline.', 'Lecture slides could be shared a little earlier.'],
+    ['Classes were generally conducted as per schedule.', 'A short recap at the start of each class would be helpful.'],
+    ['The examples discussed in class helped connect theory with applications.', 'More real-world examples would make the topics more engaging.'],
+    ['The course gave a fair foundation for further study in this area.', 'The weightage of topics in exams could be communicated earlier.'],
+    ['Tutorial problems were helpful in practising the concepts.', 'Additional consultation hours before exams would help.'],
+    ['The pace of the course was manageable for most topics.', 'Board work could be a little clearer for students sitting at the back.'],
+    ['Doubts were addressed when raised.', 'Tutorial sessions could include more discussion of common mistakes.'],
+    ['Course material shared online was helpful.', 'The pace in some lectures could be slightly slower.'],
+    ['The structure of the course was clear from the handout.', 'More previous-year questions could be discussed.'],
+    ['The assignments helped in applying the theory.', 'A clearer link between tutorials and lecture topics would help.'],
+    ['The overall organisation of the course was satisfactory.', 'Reading references for each topic could be specified.'],
+    ['Important concepts were revisited before the exams.', 'Timely announcements about schedule changes would help.'],
+    ['The course introduced useful problem-solving approaches.', 'Including a few numerical problems in each lecture would be useful.'],
+    ['The lectures and the textbook complemented each other reasonably well.', 'Nothing major; minor improvements in pacing would be sufficient.'],
+  ];
+
+  if (location.pathname !== LIST_PATH) {
+    alert('Taking you to the Student Feedback page. Run the script again once it loads.');
+    location.href = LIST_PATH;
+    return;
+  }
+  if (window.__fbRunning) return alert('The feedback script is already running.');
+  window.__fbRunning = true;
+
+  const panel = document.createElement('pre');
+  panel.style.cssText = 'position:fixed;top:8px;right:8px;z-index:99999;width:420px;max-height:60vh;overflow:auto;' +
+    'background:#111;color:#0f0;font:12px monospace;padding:10px;border-radius:6px;white-space:pre-wrap';
+  document.body.appendChild(panel);
+  const log = (m) => { panel.textContent += m + '\n'; panel.scrollTop = 1e9; console.log('[feedback]', m); };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const waitFor = async (fn, what, ms = 45000) => {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(300)) {
+      try { const v = fn(); if (v) return v; } catch (e) { /* frame mid-navigation */ }
+    }
+    throw new Error('Timed out waiting for ' + what);
+  };
+
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'width:100%;height:650px;border:2px solid #888;margin-top:12px';
+  document.body.appendChild(frame);
+  const doc = () => frame.contentDocument;
+  const CB = 'input[type=checkbox][id^="Z_STDFED_L3_WRK_CHECKBOX1$"]';
+  const PAGER = 'select[id*="hpage"]';
+
+  const openList = async () => {
+    await new Promise((r) => { frame.onload = r; frame.src = LIST_PATH + '?t=' + Date.now(); });
+    return waitFor(() => doc().getElementById('Z_STDFEED_WRK_SAVE_BTN') && doc(), 'course list');
+  };
+  // ERP popups inside the frame would freeze the script; log them instead.
+  const muteDialogs = () => {
+    const w = frame.contentWindow;
+    w.alert = (m) => log('ERP message: ' + m);
+    w.confirm = (m) => { log('ERP asked: ' + m + ' -> OK'); return true; };
+  };
+
+  // Every checkbox click is a server round-trip; overlapping clicks get dropped, so wait out each one.
+  const busy = () => { const w = doc().getElementById('WAIT_win0'); return w && getComputedStyle(w).visibility === 'visible'; };
+  const settle = async () => { await sleep(200); await waitFor(() => !busy(), 'the ERP to respond'); await sleep(150); };
+
+  const fillPage = async ([valuable, improve]) => {
+    const groups = new Map();
+    for (const c of doc().querySelectorAll(CB)) {
+      const t = c.closest('table');
+      if (!groups.has(t)) groups.set(t, []);
+      groups.get(t).push({ id: c.id, label: c.closest('tr').innerText.trim().toLowerCase() });
+    }
+    if (!groups.size) throw new Error('No questions found on the form');
+    for (const g of groups.values()) {
+      const want = g.find((x) => x.label === RATING) || g.find((x) => x.label === ATTENDANCE);
+      if (!want) throw new Error('Unknown question options: ' + g.map((x) => x.label).join(' / '));
+      for (const x of g) {
+        const c = doc().getElementById(x.id); // re-query: the ERP may re-render after each click
+        if (c.checked !== (x === want)) { c.click(); await settle(); }
+      }
+      if (!doc().getElementById(want.id).checked) throw new Error('The ERP did not keep an answer; try again');
+    }
+    [...doc().querySelectorAll('textarea')].forEach((ta, i) => { ta.value = i === 0 ? valuable : improve; });
+    return groups.size;
+  };
+
+  try {
+    log(DRY_RUN ? 'DRY RUN: forms are filled but NOT submitted.' : 'Filling and submitting all Overall Sem Feedback forms...');
+    const rows = [...document.querySelectorAll('[id^="Z_STDFEED_WRK_ADD_BTN$"]')];
+    if (!rows.length) throw new Error('No courses found. Wait for the course list to finish loading, then run again.');
+    const comments = [...COMMENTS].sort(() => Math.random() - 0.5);
+    let done = 0, skipped = 0;
+
+    for (let i = 0; i < rows.length; i++) {
+      const cells = rows[i].closest('tr').innerText.split('\t').map((s) => s.trim()).filter(Boolean);
+      const name = cells.slice(0, 5).join(' | ');
+      const d0 = await openList();
+      const btn = d0.getElementById('Z_STDFEED_WRK_ADD_BTN$' + i);
+      if (!btn || btn.disabled || /DISABLED/i.test(btn.className)) { log('- skip (already done / closed): ' + name); skipped++; continue; }
+      btn.click();
+      await waitFor(() => doc().getElementById('#ICSave') && doc().querySelector(CB), 'feedback form');
+      muteDialogs();
+      // A submitted form reopens locked with Save disabled; never touch it.
+      if (doc().getElementById('#ICSave').disabled) { log('- skip (already submitted): ' + name); skipped++; continue; }
+
+      const pages = doc().querySelector(PAGER)?.options.length || 1;
+      let questions = 0;
+      for (let p = 0; p < pages; p++) {
+        if (p > 0) {
+          const s = doc().querySelector(PAGER);
+          s.selectedIndex = p;
+          s.dispatchEvent(new Event('change', { bubbles: true }));
+          await settle();
+          await waitFor(() => doc().querySelector(PAGER)?.selectedIndex === p && doc().querySelector(CB), 'instructor ' + (p + 1));
+        }
+        questions += await fillPage(comments[(i * 3 + p) % comments.length]);
+      }
+      if (DRY_RUN) { log(`~ filled ${questions} questions, ${pages} instructor(s), not saved: ${name}`); continue; }
+
+      doc().getElementById('#ICSave').click();
+      // The ERP shows "Saving Page" in SAVED_win0, then hides it and its text gains "Saved".
+      await waitFor(() => {
+        const s = doc().getElementById('SAVED_win0');
+        return s && getComputedStyle(s).display === 'none' && /\bSaved\b/.test(s.textContent) && !busy();
+      }, 'save confirmation');
+      log(`+ submitted (${questions} questions, ${pages} instructor(s)): ${name}`);
+      done++;
+      await sleep(500);
+    }
+
+    log(`\nDone: ${done} submitted, ${skipped} skipped.`);
+    if (!DRY_RUN) {
+      const d = await openList();
+      d.getElementById('Z_STDFEED_WRK_SAVE_BTN').click();
+      log('Clicked "Generate Code" - your code is shown in the box below.');
+      frame.scrollIntoView();
+    }
+  } catch (e) {
+    log('\nSTOPPED: ' + e.message + '\nNothing else was submitted. Reload the page and run again to retry.');
+  } finally {
+    window.__fbRunning = false;
+  }
+})();
+</script>
+<script>
+  const src = document.getElementById('src').textContent.trim();
+  const bookmarklet = 'javascript:' + encodeURIComponent(src);
+  const bm = document.getElementById('bookmarklet');
+  bm.href = bookmarklet;
+  bm.addEventListener('click', (e) => { e.preventDefault(); say('bm-status', 'Drag the button to your bookmarks bar instead of clicking it.'); });
+  document.getElementById('src-view').textContent = src;
+
+  function say(id, msg) { document.getElementById(id).textContent = msg; }
+  async function copy(text, id, okMsg) {
+    try { await navigator.clipboard.writeText(text); say(id, okMsg); }
+    catch (err) {
+      const ta = document.createElement('textarea');
+      ta.className = 'hidden-copy'; ta.value = text; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      say(id, ok ? okMsg : 'Copy was blocked. Open "Read the script" below and copy it from there.');
+    }
+  }
+  document.getElementById('copy-bm').addEventListener('click', () => copy(bookmarklet, 'bm-status', 'Bookmark link copied.'));
+  document.getElementById('copy-src').addEventListener('click', () => copy(src, 'src-status', 'Script copied.'));
+</script>
