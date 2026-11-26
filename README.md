@@ -2,6 +2,8 @@
 
 Fills and submits every **Overall Sem Feedback** form on the BITS ERP (Student Feedback page) with neutral answers, then clicks **Generate Code**.
 
+> **Please give honest feedback first.** Course feedback is how courses improve for you and for the batches after you, and a neutral form tells instructors nothing. This is an educational browser-automation project, not a substitute for your opinion. Submit real feedback by hand for every course you have something to say about; the script skips submitted courses, so it only fills the rest.
+
 **Use it:** open the website for this repo (GitHub Pages) and follow the steps there. You drag a bookmark to your bookmarks bar once, log in to the ERP, and click the bookmark.
 
 What it does:
