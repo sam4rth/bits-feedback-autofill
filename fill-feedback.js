@@ -45,7 +45,8 @@
   document.body.appendChild(panel);
   const log = (m) => { panel.textContent += m + '\n'; panel.scrollTop = 1e9; console.log('[feedback]', m); };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const waitFor = async (fn, what, ms = 45000) => {
+  // The ERP's speed varies a lot between people and times of day, so every wait is on page state with a long limit.
+  const waitFor = async (fn, what, ms = 120000) => {
     for (const end = Date.now() + ms; Date.now() < end; await sleep(300)) {
       try { const v = fn(); if (v) return v; } catch (e) { /* frame mid-navigation */ }
     }
@@ -60,19 +61,31 @@
   const PAGER = 'select[id*="hpage"]';
 
   const openList = async () => {
-    await new Promise((r) => { frame.onload = r; frame.src = LIST_PATH + '?t=' + Date.now(); });
-    return waitFor(() => doc().getElementById('Z_STDFEED_WRK_SAVE_BTN') && doc(), 'course list');
+    const loaded = new Promise((r) => { frame.onload = r; });
+    frame.src = LIST_PATH + '?t=' + Date.now();
+    await Promise.race([loaded, sleep(120000)]);
+    return waitFor(() => doc().getElementById('Z_STDFEED_WRK_SAVE_BTN') && doc(), 'the course list');
   };
-  // ERP popups inside the frame would freeze the script; log them instead.
-  const muteDialogs = () => {
+  // ERP popups inside the frame would freeze the script; log them instead. Also count the form's open requests.
+  const instrument = () => {
     const w = frame.contentWindow;
     w.alert = (m) => log('ERP message: ' + m);
     w.confirm = (m) => { log('ERP asked: ' + m + ' -> OK'); return true; };
+    w.__fbInflight = 0;
+    const send = w.XMLHttpRequest.prototype.send;
+    w.XMLHttpRequest.prototype.send = function (body) {
+      w.__fbInflight++;
+      this.addEventListener('loadend', () => { w.__fbInflight--; });
+      return send.call(this, body);
+    };
   };
 
   // Every checkbox click is a server round-trip; overlapping clicks get dropped, so wait out each one.
-  const busy = () => { const w = doc().getElementById('WAIT_win0'); return w && getComputedStyle(w).visibility === 'visible'; };
-  const settle = async () => { await sleep(200); await waitFor(() => !busy(), 'the ERP to respond'); await sleep(150); };
+  const busy = () => {
+    const wait = doc().getElementById('WAIT_win0');
+    return frame.contentWindow.__fbInflight > 0 || (wait && getComputedStyle(wait).visibility === 'visible');
+  };
+  const settle = async () => { await sleep(300); await waitFor(() => !busy(), 'the ERP to respond', 120000); await sleep(300); };
 
   const fillPage = async ([valuable, improve]) => {
     const groups = new Map();
@@ -82,61 +95,89 @@
       groups.get(t).push({ id: c.id, label: c.closest('tr').innerText.trim().toLowerCase() });
     }
     if (!groups.size) throw new Error('No questions found on the form');
+    const wants = new Set();
     for (const g of groups.values()) {
       const want = g.find((x) => x.label === RATING) || g.find((x) => x.label === ATTENDANCE);
       if (!want) throw new Error('Unknown question options: ' + g.map((x) => x.label).join(' / '));
-      for (const x of g) {
-        const c = doc().getElementById(x.id); // re-query: the ERP may re-render after each click
-        if (c.checked !== (x === want)) { c.click(); await settle(); }
+      wants.add(want.id);
+    }
+    // A slow server can drop or undo a click, so repeat until one full pass needs no clicks.
+    for (let pass = 1; ; pass++) {
+      let clicks = 0;
+      for (const g of groups.values()) {
+        for (const x of g) {
+          const c = doc().getElementById(x.id); // re-query: the ERP may re-render after each click
+          if (c.checked !== wants.has(x.id)) { c.click(); clicks++; await settle(); }
+        }
       }
-      if (!doc().getElementById(want.id).checked) throw new Error('The ERP did not keep an answer; try again');
+      if (!clicks) break;
+      if (pass > 1) log(`  re-clicked ${clicks} dropped answer(s)`);
+      if (pass === 5) throw new Error('the ERP kept dropping answers');
     }
     [...doc().querySelectorAll('textarea')].forEach((ta, i) => { ta.value = i === 0 ? valuable : improve; });
     return groups.size;
   };
 
+  // Returns 'skipped' | 'locked' | 'filled' | 'submitted'. Throws on timeouts; the caller retries.
+  const doCourse = async (i, name, comments) => {
+    const d0 = await openList();
+    const btn = d0.getElementById('Z_STDFEED_WRK_ADD_BTN$' + i);
+    if (!btn || btn.disabled || /DISABLED/i.test(btn.className)) return 'skipped';
+    btn.click();
+    await waitFor(() => doc().getElementById('#ICSave') && doc().querySelector(CB), 'the feedback form');
+    instrument();
+    // A submitted form reopens locked with Save disabled; never touch it.
+    if (doc().getElementById('#ICSave').disabled) return 'locked';
+
+    const pages = doc().querySelector(PAGER)?.options.length || 1;
+    let questions = 0;
+    for (let p = 0; p < pages; p++) {
+      if (p > 0) {
+        const s = doc().querySelector(PAGER);
+        s.selectedIndex = p;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        await waitFor(() => doc().querySelector(PAGER)?.selectedIndex === p && doc().querySelector(CB), 'instructor ' + (p + 1));
+      }
+      questions += await fillPage(comments[(i * 3 + p) % comments.length]);
+    }
+    log(`  ${questions} questions, ${pages} instructor(s) filled`);
+    if (DRY_RUN) return 'filled';
+
+    doc().getElementById('#ICSave').click();
+    // The ERP shows "Saving Page" in SAVED_win0, then hides it and its text gains "Saved".
+    await waitFor(() => {
+      const s = doc().getElementById('SAVED_win0');
+      return s && getComputedStyle(s).display === 'none' && /\bSaved\b/.test(s.textContent) && !busy();
+    }, 'the save to finish', 180000);
+    return 'submitted';
+  };
+
   try {
     log(DRY_RUN ? 'DRY RUN: forms are filled but NOT submitted.' : 'Filling and submitting all Overall Sem Feedback forms...');
+    log('The ERP can be slow; this may take a while. Keep this tab open.');
     const rows = [...document.querySelectorAll('[id^="Z_STDFEED_WRK_ADD_BTN$"]')];
     if (!rows.length) throw new Error('No courses found. Wait for the course list to finish loading, then run again.');
     const comments = [...COMMENTS].sort(() => Math.random() - 0.5);
+    const LABEL = { skipped: '- skip (closed)', locked: '- skip (already submitted)', filled: '~ filled, not saved', submitted: '+ submitted' };
     let done = 0, skipped = 0;
 
     for (let i = 0; i < rows.length; i++) {
       const cells = rows[i].closest('tr').innerText.split('\t').map((s) => s.trim()).filter(Boolean);
       const name = cells.slice(0, 5).join(' | ');
-      const d0 = await openList();
-      const btn = d0.getElementById('Z_STDFEED_WRK_ADD_BTN$' + i);
-      if (!btn || btn.disabled || /DISABLED/i.test(btn.className)) { log('- skip (already done / closed): ' + name); skipped++; continue; }
-      btn.click();
-      await waitFor(() => doc().getElementById('#ICSave') && doc().querySelector(CB), 'feedback form');
-      muteDialogs();
-      // A submitted form reopens locked with Save disabled; never touch it.
-      if (doc().getElementById('#ICSave').disabled) { log('- skip (already submitted): ' + name); skipped++; continue; }
-
-      const pages = doc().querySelector(PAGER)?.options.length || 1;
-      let questions = 0;
-      for (let p = 0; p < pages; p++) {
-        if (p > 0) {
-          const s = doc().querySelector(PAGER);
-          s.selectedIndex = p;
-          s.dispatchEvent(new Event('change', { bubbles: true }));
-          await settle();
-          await waitFor(() => doc().querySelector(PAGER)?.selectedIndex === p && doc().querySelector(CB), 'instructor ' + (p + 1));
+      log(`[${i + 1}/${rows.length}] ${name}`);
+      let result;
+      // Retrying is safe: a form that did get saved reopens locked and is skipped.
+      for (let attempt = 1; !result; attempt++) {
+        try { result = await doCourse(i, name, comments); }
+        catch (e) {
+          if (attempt === 3) throw new Error(`${name}: ${e.message} (tried 3 times)`);
+          log(`  ${e.message}; retrying (${attempt + 1}/3)...`);
+          await sleep(5000 * attempt);
         }
-        questions += await fillPage(comments[(i * 3 + p) % comments.length]);
       }
-      if (DRY_RUN) { log(`~ filled ${questions} questions, ${pages} instructor(s), not saved: ${name}`); continue; }
-
-      doc().getElementById('#ICSave').click();
-      // The ERP shows "Saving Page" in SAVED_win0, then hides it and its text gains "Saved".
-      await waitFor(() => {
-        const s = doc().getElementById('SAVED_win0');
-        return s && getComputedStyle(s).display === 'none' && /\bSaved\b/.test(s.textContent) && !busy();
-      }, 'save confirmation');
-      log(`+ submitted (${questions} questions, ${pages} instructor(s)): ${name}`);
-      done++;
-      await sleep(500);
+      log('  ' + LABEL[result]);
+      if (result === 'submitted') done++; else skipped++;
     }
 
     log(`\nDone: ${done} submitted, ${skipped} skipped.`);
